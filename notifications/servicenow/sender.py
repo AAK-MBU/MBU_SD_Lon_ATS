@@ -2,9 +2,9 @@
 
 import logging
 
-from notifikationer.mail import MAIL_BUILDERS
-from notifikationer.servicenow import CASE_BUILDERS
-from notifikationer.servicenow.client import ServiceNowClient
+from notifications.mail import MAIL_BUILDERS
+from notifications.servicenow import CASE_BUILDERS
+from notifications.servicenow.client import ServiceNowClient
 
 logger = logging.getLogger(__name__)
 

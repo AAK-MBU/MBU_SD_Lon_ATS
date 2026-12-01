@@ -1,6 +1,6 @@
 """Mailnotifikationer: én mailtekst pr. kvalitetskontrol"""
 
-from notifikationer.mail import kv1, kv2, kv3, kv4, kv5, kv6, kv7
+from notifications.mail import kv1, kv2, kv3, kv4, kv5, kv6, kv7
 
 MAIL_BUILDERS = {
     "KV1": kv1.construct_email,

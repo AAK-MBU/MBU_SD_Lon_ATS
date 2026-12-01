@@ -1,6 +1,6 @@
 """Module for general configurations of the process"""
 
-from fejlfinding import kv1, kv2, kv3, kv3_dev, kv4, kv5, kv6, kv7
+from errorfinders import kv1, kv2, kv3, kv3_dev, kv4, kv5, kv6, kv7
 from helpers.tillaeg_pairs import tillaeg_pairs
 
 MAX_RETRY = 10

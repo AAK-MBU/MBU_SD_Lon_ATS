@@ -3,7 +3,7 @@
 import logging
 
 from helpers.process_constants import PROCESS_CONSTANTS
-from notifikationer.mail import MAIL_BUILDERS, smtp_util
+from notifications.mail import MAIL_BUILDERS, smtp_util
 
 logger = logging.getLogger(__name__)
 
