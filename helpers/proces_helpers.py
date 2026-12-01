@@ -302,9 +302,10 @@ def compare_wages_month_prior(tjenestenumre: tuple):
     """
     Sums up tillægs beløb and trin as well as grundtrin from current month and prior month.
 
-    Hver række har også ansættelsens aktuelle statuskode og dens startdato
-    (Aktuel_Statuskode, Aktuel_Statusstartdato) uanset om koden er aktiv, så
-    KV6 kan se om en ændring skyldes fratrædelse. Begge er None, hvis
+    Hver række har også ansættelsens aktuelle statuskode, dens startdato og
+    statustekst fra [Personale].[sd].[Statuskode] (Aktuel_Statuskode,
+    Aktuel_Statusstartdato, Aktuel_Statustekst) uanset om koden er aktiv, så
+    KV6 kan se om en ændring skyldes fratrædelse. De er None, hvis
     ansættelsen ikke har en aktuel linje.
     """
 
@@ -396,7 +397,8 @@ def compare_wages_month_prior(tjenestenumre: tuple):
             CAST(ISNULL(n.Sum_Beløb, 0) - ISNULL(p.Sum_Beløb_Prev, 0) AS decimal(18, 2)) AS Delta_Beløb,
             ISNULL(n.Sum_Trin, 0) - ISNULL(p.Sum_Trin_Prev, 0) AS Delta_Trin,
             akt.Statuskode AS Aktuel_Statuskode,
-            akt.Startdato  AS Aktuel_Statusstartdato
+            akt.Startdato  AS Aktuel_Statusstartdato,
+            akt_tekst.StatusTekst AS Aktuel_Statustekst
         FROM agg_now AS n
         FULL OUTER JOIN agg_prev AS p
         ON  p.Tjenestenummer = n.Tjenestenummer
@@ -413,6 +415,11 @@ def compare_wages_month_prior(tjenestenumre: tuple):
             AND a.Slutdato  >  GETDATE()
             ORDER BY a.Startdato DESC
         ) AS akt
+        OUTER APPLY (
+            SELECT TOP 1 sk.StatusTekst
+            FROM [Personale].[sd].[Statuskode] AS sk
+            WHERE sk.Statuskode = akt.Statuskode
+        ) AS akt_tekst
         WHERE p.Tjenestenummer in {tjenestenumre}
     """
 

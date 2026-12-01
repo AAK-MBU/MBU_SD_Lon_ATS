@@ -7,8 +7,9 @@ def fratraedelse_bemaerkning(data: dict) -> str:
     """Bemærkning om at lønændringen skyldes fratrædelse, eller tom streng.
 
     Args:
-        data: Kø-itemets data med ``fratraadt``, ``aktuel_statuskode`` og
-            ``aktuel_statusstartdato`` fra ``fejlfinding.kv6.tilfoej_fratraedelse``.
+        data: Kø-itemets data med ``fratraadt``, ``aktuel_statuskode``,
+            ``aktuel_statusstartdato`` og ``aktuel_statustekst`` fra
+            ``fejlfinding.kv6.tilfoej_fratraedelse``.
 
     Returns:
         HTML-afsnittet med bemærkningen, eller ``""`` hvis ændringen ikke
@@ -18,9 +19,12 @@ def fratraedelse_bemaerkning(data: dict) -> str:
         return ""
     kode = data.get("aktuel_statuskode")
     dato = data.get("aktuel_statusstartdato")
+    tekst = data.get("aktuel_statustekst")
     if kode:
-        detalje = f"Ansættelsen har statuskode {kode}" + (
-            f" fra {dato}." if dato else "."
+        detalje = (
+            f"Ansættelsen har statuskode {kode}"
+            + (f" ({tekst})" if tekst else "")
+            + (f" fra {dato}." if dato else ".")
         )
     else:
         detalje = "Ansættelsen har ingen aktuel linje i ansættelsestabellen."

@@ -18,20 +18,24 @@ def tilfoej_fratraedelse(row: dict) -> dict:
 
     Args:
         row: En række fra ``compare_wages_month_prior`` med nøglerne
-            ``Aktuel_Statuskode`` og ``Aktuel_Statusstartdato``.
+            ``Aktuel_Statuskode``, ``Aktuel_Statusstartdato`` og
+            ``Aktuel_Statustekst``.
 
     Returns:
-        Rækken, hvor de to nøgler er erstattet af ``aktuel_statuskode``,
-        ``aktuel_statusstartdato`` (``dd-mm-åååå``) og ``fratraadt`` (bool).
+        Rækken, hvor de tre nøgler er erstattet af ``aktuel_statuskode``,
+        ``aktuel_statusstartdato`` (``dd-mm-åååå``), ``aktuel_statustekst`` og
+        ``fratraadt`` (bool).
         Manglende værdier er tomme strenge og ikke None, da pandas ellers gør
         dem til NaN, som ikke kan sendes som JSON til ATS.
     """
     kode = row.pop("Aktuel_Statuskode", None)
     start = row.pop("Aktuel_Statusstartdato", None)
+    tekst = row.pop("Aktuel_Statustekst", None)
     kode = str(kode).strip() if kode is not None else ""
 
     row["aktuel_statuskode"] = kode
     row["aktuel_statusstartdato"] = start.strftime("%d-%m-%Y") if start else ""
+    row["aktuel_statustekst"] = str(tekst).strip() if tekst is not None else ""
     row["fratraadt"] = kode not in AKTIVE_STATUSKODER
     return row
 
