@@ -9,7 +9,7 @@ def fratraedelse_bemaerkning(data: dict) -> str:
     Args:
         data: Kø-itemets data med ``fratraadt``, ``aktuel_statuskode``,
             ``aktuel_statusstartdato`` og ``aktuel_statustekst`` fra
-            ``fejlfinding.kv6.tilfoej_fratraedelse``.
+            ``errorfinders.kv6.tilfoej_fratraedelse``.
 
     Returns:
         HTML-afsnittet med bemærkningen, eller ``""`` hvis ændringen ikke

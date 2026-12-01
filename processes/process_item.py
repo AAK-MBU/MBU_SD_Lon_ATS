@@ -4,7 +4,7 @@
 import logging
 
 from helpers.process_constants import PROCESS_CONSTANTS
-from notifikationer import NOTIFICATION_HANDLERS
+from notifications import NOTIFICATION_HANDLERS
 
 logger = logging.getLogger(__name__)
 
