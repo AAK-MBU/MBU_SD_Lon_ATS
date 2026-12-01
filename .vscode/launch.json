@@ -1,0 +1,275 @@
+{
+  // Debug-konfigurationer til SD-løn-kontrollerne.
+  //
+  //   --kvN       vælger kontrollen; argumenterne hentes fra rpa.Constants
+  //               (sdloen_kvN_procargs) i helpers/process_constants.py
+  //   --queue     finder fejl og lægger dem på køen
+  //   --process   sender notifikationer for items på køen
+  //
+  // Køen vælges med ATS_WORKQUEUE_OVERRIDE i "env". Udfyld UDFYLD_KOE_ID_* med
+  // køernes id'er i ATS. Samme kø-id skal stå på en kontrols queue- og
+  // process-konfiguration.
+  //
+  // "envFile" er udeladt med vilje: VS Code udfylder ikke ${VAR} som
+  // python-dotenv og kan efterlade tomme variabler, der blokerer .env.
+
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "KV1: queue (--kv1 --queue)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv1",
+        "--queue"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV1"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV1: process (--kv1 --process)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv1",
+        "--process"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV1"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV2: queue (--kv2 --queue)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv2",
+        "--queue"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV2"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV2: process (--kv2 --process)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv2",
+        "--process"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV2"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV3: queue (--kv3 --queue)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv3",
+        "--queue"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV3"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV3: process (--kv3 --process)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv3",
+        "--process"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV3"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV3-DEV: queue (--kv3-dev --queue)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv3-dev",
+        "--queue"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV3_DEV"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV3-DEV: process (--kv3-dev --process)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv3-dev",
+        "--process"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV3_DEV"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV4: queue (--kv4 --queue)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv4",
+        "--queue"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV4"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV4: process (--kv4 --process)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv4",
+        "--process"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV4"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV5: queue (--kv5 --queue)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv5",
+        "--queue"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV5"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV5: process (--kv5 --process)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv5",
+        "--process"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV5"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV6: queue (--kv6 --queue)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv6",
+        "--queue"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV6"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV6: process (--kv6 --process)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv6",
+        "--process"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV6"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV7: queue (--kv7 --queue)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv7",
+        "--queue"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV7"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "KV7: process (--kv7 --process)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "--kv7",
+        "--process"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV7"
+      },
+      "justMyCode": false
+    }
+  ]
+}
