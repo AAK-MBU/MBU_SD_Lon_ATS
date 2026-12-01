@@ -300,7 +300,12 @@ def get_tjenestenumre(conn_str: str) -> pd.DataFrame:
 
 def compare_wages_month_prior(tjenestenumre: tuple):
     """
-    Sums up tillægs beløb and trin as well as grundtrin from current month and prior month
+    Sums up tillægs beløb and trin as well as grundtrin from current month and prior month.
+
+    Hver række har også ansættelsens aktuelle statuskode og dens startdato
+    (Aktuel_Statuskode, Aktuel_Statusstartdato) uanset om koden er aktiv, så
+    KV6 kan se om en ændring skyldes fratrædelse. Begge er None, hvis
+    ansættelsen ikke har en aktuel linje.
     """
 
     sql_query = f"""    
@@ -389,11 +394,25 @@ def compare_wages_month_prior(tjenestenumre: tuple):
             n.Sum_Trin,
             p.Sum_Trin_Prev,
             CAST(ISNULL(n.Sum_Beløb, 0) - ISNULL(p.Sum_Beløb_Prev, 0) AS decimal(18, 2)) AS Delta_Beløb,
-            ISNULL(n.Sum_Trin, 0) - ISNULL(p.Sum_Trin_Prev, 0) AS Delta_Trin
+            ISNULL(n.Sum_Trin, 0) - ISNULL(p.Sum_Trin_Prev, 0) AS Delta_Trin,
+            akt.Statuskode AS Aktuel_Statuskode,
+            akt.Startdato  AS Aktuel_Statusstartdato
         FROM agg_now AS n
         FULL OUTER JOIN agg_prev AS p
         ON  p.Tjenestenummer = n.Tjenestenummer
         AND p.AnsættelsesID  = n.AnsættelsesID
+        -- Ansættelsens aktuelle linje uanset statuskode. Har den en statuskode
+        -- uden for 1, 3 og 5 (eller findes den ikke), skyldes ændringen fratrædelse.
+        OUTER APPLY (
+            SELECT TOP 1 a.Statuskode, a.Startdato
+            FROM [Personale].[sd_magistrat].[Ansættelse_mbu] AS a
+            WHERE a.Tjenestenummer = COALESCE(n.Tjenestenummer, p.Tjenestenummer)
+            AND a.AnsættelsesID    = COALESCE(n.AnsættelsesID, p.AnsættelsesID)
+            AND a.Institutionskode = 'XA'
+            AND a.Startdato <= GETDATE()
+            AND a.Slutdato  >  GETDATE()
+            ORDER BY a.Startdato DESC
+        ) AS akt
         WHERE p.Tjenestenummer in {tjenestenumre}
     """
 
