@@ -3,6 +3,34 @@
 from helpers.proces_helpers import dk_month_relative
 
 
+def fratraedelse_bemaerkning(data: dict) -> str:
+    """Bemærkning om at lønændringen skyldes fratrædelse, eller tom streng.
+
+    Args:
+        data: Kø-itemets data med ``fratraadt``, ``aktuel_statuskode``,
+            ``aktuel_statusstartdato`` og ``aktuel_statustekst`` fra
+            ``errorfinders.kv6.tilfoej_fratraedelse``.
+
+    Returns:
+        HTML-afsnittet med bemærkningen, eller ``""`` hvis ændringen ikke
+        skyldes fratrædelse.
+    """
+    if not data.get("fratraadt"):
+        return ""
+    kode = data.get("aktuel_statuskode")
+    dato = data.get("aktuel_statusstartdato")
+    tekst = data.get("aktuel_statustekst")
+    if kode:
+        detalje = (
+            f"Ansættelsen har statuskode {kode}"
+            + (f" ({tekst})" if tekst else "")
+            + (f" fra {dato}." if dato else ".")
+        )
+    else:
+        detalje = "Ansættelsen har ingen aktuel linje i ansættelsestabellen."
+    return f"<p><b>Bemærkning:</b> Lønændringen skyldes fratrædelse. {detalje}</p>"
+
+
 def construct_email(data: dict) -> tuple[str, str]:
     """Konstruerer emne og HTML-tekst til mailen for KV6"""
 
@@ -49,6 +77,7 @@ def construct_email(data: dict) -> tuple[str, str]:
     text = (
         f"<h4>Følgende medarbejder er ansat på gammel fleksordning i {per_gruppe} og har fået en ændring i sin lønsammensætning</h4>"
         + f"<p>Tjenestenummer: {person_id}</p>"
+        + fratraedelse_bemaerkning(data)
         + "-" * 50
         + (f"{change_beloeb_txt}" if change_beloeb and change_beloeb != 0 else "")
         + (f"{change_trin_txt}" if change_trin and change_trin != 0 else "")

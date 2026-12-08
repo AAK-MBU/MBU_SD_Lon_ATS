@@ -219,7 +219,7 @@
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "env": {
-        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV6"
+        "ATS_WORKQUEUE_OVERRIDE": "87"
       },
       "justMyCode": false
     },
@@ -235,7 +235,7 @@
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "env": {
-        "ATS_WORKQUEUE_OVERRIDE": "UDFYLD_KOE_ID_KV6"
+        "ATS_WORKQUEUE_OVERRIDE": "87"
       },
       "justMyCode": false
     },
