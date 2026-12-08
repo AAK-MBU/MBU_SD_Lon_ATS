@@ -3,7 +3,6 @@
 import asyncio
 import json
 import logging
-import sys
 from datetime import datetime
 
 from automation_server_client import Workqueue
