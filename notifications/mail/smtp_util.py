@@ -49,6 +49,8 @@ def send_email(receiver: str | list[str], sender: str, subject: str, body: str, 
             attachment.file.seek(0)
             msg.add_attachment(attachment.file.read(), maintype=main, subtype=sub, filename=attachment.file_name)
 
+    
+
     # Send message
     with smtplib.SMTP(smtp_server, smtp_port) as smtp:
         smtp.starttls()
