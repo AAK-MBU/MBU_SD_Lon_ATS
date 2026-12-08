@@ -7,13 +7,13 @@ være gået til i drift.
 """
 
 import logging
-import os
-from typing import Sequence
-from email.message import EmailMessage
-import smtplib
-from io import BytesIO
-from dataclasses import dataclass
 import mimetypes
+import os
+import smtplib
+from collections.abc import Sequence
+from dataclasses import dataclass
+from email.message import EmailMessage
+from io import BytesIO
 
 logger = logging.getLogger(__name__)
 

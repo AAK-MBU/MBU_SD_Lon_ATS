@@ -6,6 +6,8 @@ import asyncio
 import logging
 import sys
 
+import requests
+import urllib3
 from automation_server_client import AutomationServer, Workqueue
 from dotenv import load_dotenv
 from mbu_rpa_core.exceptions import BusinessError, ProcessError
@@ -48,9 +50,6 @@ logger = logging.getLogger(__name__)
 #     os.environ["ATS_WORKQUEUE_OVERRIDE"] = os.getenv("ATS_WORKQUEUE_ID_KV5")
 
 ### This block disables SSL verification ###
-import requests
-import urllib3
-
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 _old_request = requests.Session.request
 
