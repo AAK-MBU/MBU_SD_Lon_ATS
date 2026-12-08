@@ -86,13 +86,13 @@ class ServiceNowClient:
         short_desc: str,
         description: str,
         assignment_group: str,
+        opened_by: str,
+        topic_category: str,
+        topic_detail: str,
+        hr_service: str,
         case_id: str | None = None,
         state: CaseState | str | None = None,
         priority: str | None = None,
-        opened_by: str | None = None,
-        topic_category: str | None = None,
-        topic_detail: str | None = None,
-        hr_service: str | None = None,
     ) -> dict:
         """Opretter en sag i ServiceNow.
 
@@ -103,44 +103,45 @@ class ServiceNowClient:
             short_desc: Sagens overskrift.
             description: Sagens beskrivelse. Må være HTML.
             assignment_group: Navnet på en eksisterende tildelingsgruppe.
+            opened_by: AZ-ident på den, sagen oprettes af.
+            topic_category: Navnet på en eksisterende emnekategori.
+            topic_detail: Navnet på en eksisterende emnedetalje.
+            hr_service: Navnet på en eksisterende HR-service.
             case_id: Sagens UUID. Skal være unikt i ServiceNow; genereres, hvis
                 det ikke angives.
             state: Sagens status, se CaseState. ServiceNow bruger Draft (1)
                 som standard.
             priority: Sagens prioritet.
-            opened_by: AZ-ident på den, sagen oprettes af. ServiceNow bruger
-                API-brugeren som standard.
-            topic_category: Navnet på en eksisterende emnekategori.
-            topic_detail: Navnet på en eksisterende emnedetalje.
-            hr_service: Navnet på en eksisterende HR-service.
 
         Returns:
             ServiceNow's svar som dict.
 
         Raises:
             ValueError: Hvis et krævet felt er tomt.
-            RuntimeError: Hvis ServiceNow afviser kaldet, fx fordi
-                tildelingsgruppen ikke findes, eller ID'et allerede er brugt.
+            RuntimeError: Hvis ServiceNow afviser kaldet, fx på grund af
+                manglende felter, en ukendt tildelingsgruppe eller et ID, der
+                allerede er brugt.
         """
-        for name, value in (
-            ("short_desc", short_desc),
-            ("description", description),
-            ("assignment_group", assignment_group),
-        ):
-            if not value:
-                raise ValueError(f"Feltet {name} er krævet for at oprette en ServiceNow-sag")
-
-        payload = {
+        required = {
             "short_desc": short_desc,
             "description": description,
             "assignment_group": assignment_group,
-            "ID": case_id or str(uuid.uuid4()),
-            "state": str(state) if state is not None else None,
-            "priority": priority,
             "opened_by": opened_by,
             "topic_category": topic_category,
             "topic_detail": topic_detail,
             "hr_service": hr_service,
+        }
+        missing = [name for name, value in required.items() if not value]
+        if missing:
+            raise ValueError(
+                f"Felterne {', '.join(missing)} er krævet for at oprette en ServiceNow-sag"
+            )
+
+        payload = {
+            **required,
+            "ID": case_id or str(uuid.uuid4()),
+            "state": str(state) if state is not None else None,
+            "priority": priority,
         }
         payload = {key: value for key, value in payload.items() if value is not None}
 
@@ -155,7 +156,8 @@ class ServiceNowClient:
         )
         if not response.ok:
             raise RuntimeError(
-                f"ServiceNow afviste oprettelse af sag {payload['ID']} ({response.status_code}): {response.text}"
+                f"ServiceNow afviste oprettelse af sag {payload['ID']} "
+                f"({response.status_code}): {_error_details(response)}"
             )
 
         logger.info(f"ServiceNow-sag med ID {payload['ID']} oprettet")
@@ -164,3 +166,17 @@ class ServiceNowClient:
             return response.json()
         except ValueError:
             return {"ID": payload["ID"], "response": response.text}
+
+
+def _error_details(response: requests.Response) -> str:
+    """Returnerer ServiceNow's feltfejl som tekst, fx "hr_service: missing".
+
+    ServiceNow beskriver afviste felter som
+    {"result": {"valid": false, "errors": [{"key": ..., "error": ...}]}}.
+    Har svaret ikke den form, returneres svarteksten uændret.
+    """
+    try:
+        errors = response.json()["result"]["errors"]
+        return ", ".join(f"{error['key']}: {error['error']}" for error in errors)
+    except (ValueError, KeyError, TypeError):
+        return response.text

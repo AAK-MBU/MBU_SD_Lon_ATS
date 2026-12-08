@@ -4,6 +4,7 @@ import logging
 
 from mbu_dev_shared_components.database.connection import RPAConnection
 
+from helpers.process_constants import PROCESS_CONSTANTS
 from notifications.mail import MAIL_BUILDERS
 from notifications.servicenow import CASE_BUILDERS
 from notifications.servicenow.client import ServiceNowClient
@@ -16,12 +17,34 @@ SERVICENOW_CREDENTIAL = "servicenow_api"
 # Konstant med ServiceNow-instansens URL
 SERVICENOW_URL_CONSTANT = "servicenow_base_url"
 
+# Felter fra kontrollens procargs (sdloen_kvN_procargs["servicenow"]), som
+# sendes med på alle kontrollens sager
+CASE_DEFAULT_FIELDS = (
+    "opened_by",
+    "topic_category",
+    "topic_detail",
+    "hr_service",
+    "state",
+    "priority",
+)
+
 
 def construct_case(data: dict, process_type: str, notification_receiver: str) -> dict:
     """Bygger sagens felter for kø-elementet.
 
-    Bruger kontrollens sagsbygger i CASE_BUILDERS, hvis den findes, og ellers
-    kontrollens mailtekst som sagens overskrift og beskrivelse.
+    Felterne i CASE_DEFAULT_FIELDS hentes fra nøglen "servicenow" i
+    kontrollens procargs, fx::
+
+        "servicenow": {
+            "opened_by": "az12345",
+            "topic_category": "...",
+            "topic_detail": "...",
+            "hr_service": "..."
+        }
+
+    Overskrift og beskrivelse kommer fra kontrollens sagsbygger i
+    CASE_BUILDERS, hvis den findes, og ellers fra kontrollens mailtekst.
+    Sagsbyggerens felter går forud for felterne fra procargs.
 
     Args:
         data: Kø-elementets data fra kvalitetskontrollen.
@@ -31,11 +54,16 @@ def construct_case(data: dict, process_type: str, notification_receiver: str) ->
     Returns:
         Sagens felter som keyword-argumenter til ServiceNowClient.create_case.
     """
+    servicenow_args = PROCESS_CONSTANTS["kv_proc_args"].get("servicenow", {})
+    # Felter uden værdi sendes med som None, så create_case kan melde,
+    # hvilke krævede felter der mangler
+    case = {field: servicenow_args.get(field) or None for field in CASE_DEFAULT_FIELDS}
+
     if process_type in CASE_BUILDERS:
-        case = CASE_BUILDERS[process_type](data)
+        case.update(CASE_BUILDERS[process_type](data))
     else:
         subject, body = MAIL_BUILDERS[process_type](data)
-        case = {"short_desc": subject, "description": body}
+        case.update({"short_desc": subject, "description": body})
 
     case["assignment_group"] = notification_receiver
 
