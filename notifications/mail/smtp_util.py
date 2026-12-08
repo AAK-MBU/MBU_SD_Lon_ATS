@@ -1,11 +1,49 @@
-"""This module contains a single function for sending emails using the SMTP protocol."""
+"""Afsendelse af mails over SMTP.
 
+Test-mode styres af miljøvariablen ``TEST_MODE``. Når den er slået til, sendes
+alle mails til adressen i ``TEST_EMAIL`` i stedet for de rigtige modtagere, og
+brødteksten får en linje foranstillet, der viser den modtager, mailen ville
+være gået til i drift.
+"""
+
+import logging
+import os
 from typing import Sequence
 from email.message import EmailMessage
 import smtplib
 from io import BytesIO
 from dataclasses import dataclass
 import mimetypes
+
+logger = logging.getLogger(__name__)
+
+
+def test_mode() -> bool:
+    """True hvis ``TEST_MODE`` i miljøet er sat til en sand værdi (true/1/yes/ja)."""
+    return os.getenv("TEST_MODE", "").strip().lower() in {"true", "1", "yes", "ja"}
+
+
+def _resolve_receiver(receiver: str | list[str]) -> str | list[str]:
+    """Returnerer den modtager, mailen reelt skal sendes til.
+
+    I test-mode erstattes ``receiver`` af adressen i ``TEST_EMAIL``.
+
+    Args:
+        receiver: Modtager(e) i drift.
+
+    Returns:
+        ``receiver`` uændret, eller ``TEST_EMAIL`` i test-mode.
+
+    Raises:
+        ValueError: Hvis test-mode er slået til, og ``TEST_EMAIL`` ikke er sat.
+    """
+    if not test_mode():
+        return receiver
+    test_email = os.getenv("TEST_EMAIL", "").strip()
+    if not test_email:
+        raise ValueError("TEST_MODE er slået til, men TEST_EMAIL er ikke sat i miljøet")
+    logger.info("TEST mode: omdirigerer mail fra %s til %s", receiver, test_email)
+    return test_email
 
 
 @dataclass
@@ -28,7 +66,21 @@ def send_email(receiver: str | list[str], sender: str, subject: str, body: str, 
         smtp_port: The port of the smtp server.
         html_body: Wether the body is html or just plain text. Defaults to False.
         attachments: A list of Attachment objects. Defaults to None.
+
+    I test-mode (se ``test_mode``) sendes mailen til ``TEST_EMAIL`` i stedet
+    for ``receiver``, og brødteksten får en indledende linje med den modtager,
+    mailen ville være gået til i drift.
+
+    Raises:
+        ValueError: Hvis test-mode er slået til, og ``TEST_EMAIL`` ikke er sat.
     """
+    if test_mode():
+        if html_body:
+            body = f"<p>Modtager af mail i prod: {receiver}</p>" + body
+        else:
+            body = f"Modtager af mail i prod: {receiver}\n\n" + body
+    receiver = _resolve_receiver(receiver)
+
     msg = EmailMessage()
     msg['to'] = receiver
     msg['from'] = sender
@@ -48,8 +100,6 @@ def send_email(receiver: str | list[str], sender: str, subject: str, body: str, 
             main, sub = mime.split("/") if mime else ("application", "octet-stream")
             attachment.file.seek(0)
             msg.add_attachment(attachment.file.read(), maintype=main, subtype=sub, filename=attachment.file_name)
-
-    
 
     # Send message
     with smtplib.SMTP(smtp_server, smtp_port) as smtp:
