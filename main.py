@@ -6,11 +6,14 @@ import asyncio
 import logging
 import sys
 
+import requests
+import urllib3
 from automation_server_client import AutomationServer, Workqueue
+from dotenv import load_dotenv
 from mbu_rpa_core.exceptions import BusinessError, ProcessError
 from mbu_rpa_core.process_states import CompletedState
 
-from helpers import ats_functions, config
+from helpers import ats_helpers, config
 from processes.application_handler import close, reset, startup
 from processes.error_handling import ErrorContext, handle_error
 from processes.finalize_process import finalize_process
@@ -46,15 +49,17 @@ logger = logging.getLogger(__name__)
 # elif "--kv5" in sys.argv:
 #     os.environ["ATS_WORKQUEUE_OVERRIDE"] = os.getenv("ATS_WORKQUEUE_ID_KV5")
 
-# ### This block disables SSL verification ###
-# import requests
-# import urllib3
-# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-# _old_request = requests.Session.request
-# def unsafe_request(self, *args, **kwargs):
-#     kwargs['verify'] = False
-#     return _old_request(self, *args, **kwargs)
-# requests.Session.request = unsafe_request
+### This block disables SSL verification ###
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+_old_request = requests.Session.request
+
+
+def unsafe_request(self, *args, **kwargs):
+    kwargs["verify"] = False
+    return _old_request(self, *args, **kwargs)
+
+
+requests.Session.request = unsafe_request
 # ╔══════════════════════════════════════════════╗
 # ║ 🔥 REMOVE BEFORE DEPLOYMENT (TEMP OVERRIDES) 🔥 ║
 # ╚══════════════════════════════════════════════╝
@@ -67,7 +72,7 @@ async def populate_queue(workqueue: Workqueue):
 
     items_to_queue = retrieve_items_for_queue()
 
-    queue_references = {str(r) for r in ats_functions.get_workqueue_items(workqueue)}
+    queue_references = {str(r) for r in ats_helpers.get_workqueue_items(workqueue)}
 
     new_items: list[dict] = []
     for item in items_to_queue:
@@ -98,7 +103,7 @@ async def process_workqueue(workqueue: Workqueue):
         for item in workqueue:
             try:
                 with item:
-                    data, reference = ats_functions.get_item_info(item)
+                    data, reference = ats_helpers.get_item_info(item)
 
                     try:
                         logger.info("Processing item with reference: %s", reference)
@@ -173,7 +178,9 @@ async def finalize(workqueue: Workqueue):
 
 
 if __name__ == "__main__":
-    ats_functions.init_logger()
+    ats_helpers.init_logger()
+    # Indlæser .env, hvis den findes. Systemets miljøvariabler har forrang.
+    load_dotenv()
 
     ats = AutomationServer.from_environment()
 
