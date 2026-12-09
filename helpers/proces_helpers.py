@@ -155,13 +155,22 @@ def sd_enheder(connection_string: str, losid_tuple: tuple | None = None):
 
 
 def af_losid(connection_str: str):
-    """Get AF per LOSID"""
+    """Henter AF'ens mailadresse og ServiceNow-gruppe pr. enhed.
+
+    Data kommer fra viewet [RPA].[rpa].[v_MBU_AF_ServiceNow], der kobler
+    rpa.MBU_AF med rpa.MBU_AF_ServiceNow (se sql/mbu_af_servicenow.sql).
+
+    Returns:
+        Én dict pr. enhed med nøglerne LOSID, AF_email og AF_snow_group.
+        AF_snow_group er None, hvis AF'en ikke har en ServiceNow-gruppe.
+    """
 
     sql = """
     SELECT
-        losidEnhed as LOSID,
-        emailAF as AF_email
-    FROM [RPA].[rpa].[MBU_AF]
+        LOSID,
+        AF_email,
+        AF_snow_group
+    FROM [RPA].[rpa].[v_MBU_AF_ServiceNow]
     """
 
     af_email_kobling = get_items_from_query(connection_string=connection_str, query=sql)
@@ -170,7 +179,7 @@ def af_losid(connection_str: str):
 
 
 def combine_with_af_email(item_df: pd.DataFrame):
-    """Combines items with AF emails from LIS database"""
+    """Kobler fejlene med AF'ens mailadresse og ServiceNow-gruppe samt LIS-stamdata på LOSID"""
 
     connection_string_mbu = PROCESS_CONSTANTS["DBCONNECTIONSTRINGPROD"]
 
