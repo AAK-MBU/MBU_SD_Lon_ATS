@@ -93,7 +93,7 @@ class ServiceNowClient:
         case_id: str | None = None,
         state: CaseState | str | None = None,
         priority: str | None = None,
-    ) -> dict:
+    ) -> str:
         """Opretter en sag i ServiceNow.
 
         Valgfrie felter, der er None, sendes ikke med, så ServiceNow bruger
@@ -114,7 +114,8 @@ class ServiceNowClient:
             priority: Sagens prioritet.
 
         Returns:
-            ServiceNow's svar som dict.
+            Sagsnummeret fra ServiceNow, fx "HRC0012345". Indeholder svaret
+            intet sagsnummer, returneres sagens ID i stedet.
 
         Raises:
             ValueError: Hvis et krævet felt er tomt.
@@ -160,13 +161,16 @@ class ServiceNowClient:
                 f"({response.status_code}): {_error_details(response)}"
             )
 
-        logger.info(f"ServiceNow-sag med ID {payload['ID']} oprettet")
-
+        # Svaret har formen {"result": {"correlation_id": ..., "number": ..., "created": ...}}
         try:
-            return response.json()
-        except ValueError:
-            return {"ID": payload["ID"], "response": response.text}
+            case_number = response.json()["result"]["number"]
+        except (ValueError, KeyError, TypeError):
+            logger.warning(
+                f"ServiceNow-sag {payload['ID']} er oprettet, men svaret har intet sagsnummer: {response.text}"
+            )
+            return payload["ID"]
 
+        return case_number
 
 def _error_details(response: requests.Response) -> str:
     """Returnerer ServiceNow's feltfejl som tekst, fx "hr_service: missing".

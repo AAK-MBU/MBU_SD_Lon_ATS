@@ -89,6 +89,6 @@ def handle_servicenow(data: dict, process_type: str, notification_receiver: str)
 
     case = construct_case(data, process_type, notification_receiver)
 
-    response = get_client().create_case(**case)
+    case_number = get_client().create_case(**case)
 
-    logger.info(f"ServiceNow-sag oprettet til {notification_receiver}: {response}")
+    logger.info(f"Sag oprettet med sagsnummer {case_number}")
