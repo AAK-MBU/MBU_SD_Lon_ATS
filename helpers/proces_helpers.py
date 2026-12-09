@@ -154,38 +154,73 @@ def sd_enheder(connection_string: str, losid_tuple: tuple | None = None):
     return departments
 
 
-def af_losid(connection_str: str):
-    """Henter AF'ens mailadresse og ServiceNow-gruppe pr. enhed.
+def format_af_snow_group(enhnavn: str) -> str:
+    """Danner AF'ens tildelingsgruppe i ServiceNow ud fra ENHNAVN i rpa.MBU_AF"""
 
-    Data kommer fra viewet [RPA].[rpa].[v_MBU_AF_ServiceNow], der kobler
-    rpa.MBU_AF med rpa.MBU_AF_ServiceNow (se sql/mbu_af_servicenow.sql).
+    return enhnavn.strip()
+
+
+# Modtageren "AF" kobles på fejlene med det felt, notifikationstypen skal
+# bruge: (kolonne i rpa.MBU_AF, felt i item-data, formatering af værdien).
+AF_RECEIVER_FIELDS = {
+    "Send mail": ("emailAF", "AF_email", None),
+    "Opret ServiceNow-sag": ("ENHNAVN", "AF_snow_group", format_af_snow_group),
+}
+
+
+def af_losid(connection_str: str, notification_type: str) -> pd.DataFrame:
+    """Henter AF'en pr. enhed i den form, notifikationstypen skal bruge.
+
+    Data kommer fra [RPA].[rpa].[MBU_AF]: emailAF ved mail og ENHNAVN
+    (formateret med format_af_snow_group) ved ServiceNow-sager.
+
+    Args:
+        connection_str: Forbindelse til RPA-databasen.
+        notification_type: Notifikationstypen fra procargs, fx "Send mail".
 
     Returns:
-        Én dict pr. enhed med nøglerne LOSID, AF_email og AF_snow_group.
-        AF_snow_group er None, hvis AF'en ikke har en ServiceNow-gruppe.
-    """
+        DataFrame med kolonnerne LOSID og AF-feltet fra AF_RECEIVER_FIELDS,
+        fx AF_email.
 
-    sql = """
+    Raises:
+        ValueError: Hvis modtageren AF ikke understøttes for notifikationstypen.
+    """
+    if notification_type not in AF_RECEIVER_FIELDS:
+        raise ValueError(f"Modtageren AF understøttes ikke for {notification_type}")
+
+    column, field, formatter = AF_RECEIVER_FIELDS[notification_type]
+
+    sql = f"""
     SELECT
-        LOSID,
-        AF_email,
-        AF_snow_group
-    FROM [RPA].[rpa].[v_MBU_AF_ServiceNow]
+        losidEnhed as LOSID,
+        {column} as {field}
+    FROM [RPA].[rpa].[MBU_AF]
     """
 
-    af_email_kobling = get_items_from_query(connection_string=connection_str, query=sql)
+    af_df = pd.DataFrame(
+        get_items_from_query(connection_string=connection_str, query=sql),
+        columns=["LOSID", field],
+    ).astype({"LOSID": int}, errors="ignore")
 
-    return af_email_kobling
+    # Tomme værdier bliver None (ikke NaN), så modtageren kan genkendes som manglende
+    af_df[field] = [
+        (formatter(value) if formatter else value) if pd.notna(value) else None
+        for value in af_df[field]
+    ]
+
+    return af_df
 
 
-def combine_with_af_email(item_df: pd.DataFrame):
-    """Kobler fejlene med AF'ens mailadresse og ServiceNow-gruppe samt LIS-stamdata på LOSID"""
+def combine_with_af(item_df: pd.DataFrame, notification_type: str):
+    """Kobler fejlene med enhedens AF og LIS-stamdata på LOSID.
+
+    AF-feltet afhænger af notifikationstypen, se AF_RECEIVER_FIELDS.
+    """
 
     connection_string_mbu = PROCESS_CONSTANTS["DBCONNECTIONSTRINGPROD"]
 
-    af_email = af_losid(connection_str=connection_string_mbu)
-    af_email_df = pd.DataFrame(af_email).astype({"LOSID": int}, errors="ignore")
-    combined_df = pd.merge(left=item_df, right=af_email_df, on="LOSID")
+    af_df = af_losid(connection_str=connection_string_mbu, notification_type=notification_type)
+    combined_df = pd.merge(left=item_df, right=af_df, on="LOSID")
 
     lis_dep = lis_enheder(connection_string=connection_string_mbu)
     lis_dep_df = (

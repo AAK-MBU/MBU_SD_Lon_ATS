@@ -3,19 +3,11 @@
 
 import logging
 
+from helpers.proces_helpers import AF_RECEIVER_FIELDS
 from helpers.process_constants import PROCESS_CONSTANTS
 from notifications import NOTIFICATION_HANDLERS
 
 logger = logging.getLogger(__name__)
-
-# Modtageren "AF" sender til enhedens egen AF. Feltet i item-data, der holder
-# AF'en, afhænger af notifikationstypen. Felterne sættes, når fejlene lægges
-# på køen (helpers/proces_helpers.py: combine_with_af_email).
-AF_RECEIVER_FIELDS = {
-    "Send mail": "AF_email",
-    "Opret ServiceNow-sag": "AF_snow_group",
-}
-
 
 def resolve_receiver(notification_receiver: str, notification_type: str, item_data: dict) -> str:
     """Finder notifikationens modtager.
@@ -26,20 +18,22 @@ def resolve_receiver(notification_receiver: str, notification_type: str, item_da
 
     Raises:
         ValueError: Hvis modtageren er "AF", og enhedens AF ikke findes i
-            item-data, fx fordi AF'en mangler i rpa.MBU_AF_ServiceNow.
+            item-data, fx fordi ENHNAVN er tom i rpa.MBU_AF.
     """
     if (notification_receiver or "").upper() != "AF":
         return notification_receiver
 
-    field = AF_RECEIVER_FIELDS.get(notification_type)
-    if not field:
+    if notification_type not in AF_RECEIVER_FIELDS:
         raise ValueError(f"Modtageren AF understøttes ikke for {notification_type}")
 
+    # AF-feltet er koblet på fejlene, da de blev lagt på køen
+    # (helpers/proces_helpers.py: combine_with_af)
+    _, field, _ = AF_RECEIVER_FIELDS[notification_type]
+
     receiver = item_data.get(field)
-    if not receiver:
+    if not isinstance(receiver, str) or not receiver.strip():
         raise ValueError(
-            f"Enheden med LOSID {item_data.get('LOSID')} (AF-mail {item_data.get('AF_email')}) "
-            f"har ingen værdi i {field}"
+            f"Enheden med LOSID {item_data.get('LOSID')} har ingen værdi i {field}"
         )
 
     return receiver

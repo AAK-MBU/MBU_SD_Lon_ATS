@@ -53,6 +53,8 @@ def kv1(overenskomst: int):
     if items and af_receiver:
         item_df = pd.DataFrame(items).astype({"LOSID": int}, errors="ignore")
 
-        items = proces_helpers.combine_with_af_email(item_df=item_df)
+        items = proces_helpers.combine_with_af(
+            item_df=item_df, notification_type=proc_args.get("notification_type")
+        )
 
     return items
