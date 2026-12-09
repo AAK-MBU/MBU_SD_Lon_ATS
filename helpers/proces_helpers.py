@@ -155,9 +155,13 @@ def sd_enheder(connection_string: str, losid_tuple: tuple | None = None):
 
 
 def format_af_snow_group(enhnavn: str) -> str:
-    """Danner AF'ens tildelingsgruppe i ServiceNow ud fra ENHNAVN i rpa.MBU_AF"""
+    """Danner AF'ens tildelingsgruppe i ServiceNow ud fra ENHNAVN i rpa.MBU_AF.
 
-    return enhnavn.strip()
+    "UngiAarhus" forkortes til "UIAA", og mellemrum erstattes med "-",
+    fx "UngiAarhus Syd" -> "UIAA-Syd". Flere mellemrum i træk giver én "-".
+    """
+
+    return "-".join(enhnavn.replace("UngiAarhus", "UIAA").split())
 
 
 # Modtageren "AF" kobles på fejlene med det felt, notifikationstypen skal
